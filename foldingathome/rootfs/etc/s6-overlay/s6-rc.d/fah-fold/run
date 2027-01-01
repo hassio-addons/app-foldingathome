@@ -9,6 +9,8 @@
 # leaves that state on request. Without this, the app would install, start
 # and then quietly sit idle until someone pressed "Fold" in the Web Control,
 # which is not reachable at all unless an account has been linked.
+#
+# This is a longrun, as S6 can't stop the app while it waits for a oneshot.
 bashio::net.wait_for 7396 127.0.0.1 300
 
 if fahctl fold --address 127.0.0.1:7396; then
@@ -17,3 +19,7 @@ else
     bashio::log.warning 'Could not tell the client to start folding'
     bashio::log.warning 'Start it manually from the Folding@home Web Control'
 fi
+
+# All done, but S6 starts a longrun again if it ends. The client remembers that
+# it has to fold, so there is nothing to do when only the client starts again.
+exec s6-pause
